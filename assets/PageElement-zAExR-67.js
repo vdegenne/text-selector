@@ -1,0 +1,1 @@
+import{$ as e,dt as t,gt as n,nt as r}from"./app-shell-DAoiduDr.js";var i=class extends t{constructor(...e){super(...e),this.active=!1}static{this.styles=n`:host{flex-direction:column;flex:1;display:flex}:host(:not([active])){display:none}`}shouldUpdate(e){return this.active}};r([e({type:Boolean,reflect:!0})],i.prototype,`active`,void 0);export{i as t};
