@@ -12,6 +12,8 @@ let databasePromise: Promise<IDBDatabase> | undefined
 interface TranslationRecord {
 	key: string
 	translation: string
+	createdAt: number
+	lastUsedAt: number
 }
 
 function normalizeText(text: string): string {
@@ -38,7 +40,6 @@ function openDatabase(): Promise<IDBDatabase> {
 		return Promise.reject(new Error('IndexedDB is unavailable'))
 	}
 
-	// toast('Opening translation database...')
 	console.log('Opening translation database...')
 
 	databasePromise = new Promise((resolve, reject) => {
@@ -52,13 +53,11 @@ function openDatabase(): Promise<IDBDatabase> {
 					keyPath: 'key',
 				})
 
-				// toast('Translation database initialized')
 				console.log('Translation database initialized')
 			}
 		}
 
 		request.onsuccess = () => {
-			// toast('Translation database ready')
 			console.log('Translation database ready')
 			resolve(request.result)
 		}
@@ -68,7 +67,6 @@ function openDatabase(): Promise<IDBDatabase> {
 		}
 
 		request.onblocked = () => {
-			// toast('Translation database opening blocked')
 			console.log('Translation database opening blocked')
 		}
 	})
@@ -80,7 +78,9 @@ function openDatabase(): Promise<IDBDatabase> {
 	return databasePromise
 }
 
-async function readTranslation(key: string): Promise<string | undefined> {
+async function readTranslation(
+	key: string,
+): Promise<TranslationRecord | undefined> {
 	const db = await openDatabase()
 
 	return new Promise((resolve, reject) => {
@@ -90,11 +90,7 @@ async function readTranslation(key: string): Promise<string | undefined> {
 		request.onsuccess = () => {
 			const record = request.result as TranslationRecord | undefined
 
-			resolve(
-				typeof record?.translation === 'string'
-					? record.translation
-					: undefined,
-			)
+			resolve(record)
 		}
 
 		request.onerror = () => {
@@ -108,6 +104,7 @@ async function writeTranslation(
 	translation: string,
 ): Promise<void> {
 	const db = await openDatabase()
+	const now = Date.now()
 
 	return new Promise((resolve, reject) => {
 		const transaction = db.transaction(STORE_NAME, 'readwrite')
@@ -115,6 +112,8 @@ async function writeTranslation(
 		transaction.objectStore(STORE_NAME).put({
 			key,
 			translation,
+			createdAt: now,
+			lastUsedAt: now,
 		} satisfies TranslationRecord)
 
 		transaction.oncomplete = () => resolve()
@@ -125,6 +124,46 @@ async function writeTranslation(
 
 		transaction.onabort = () => {
 			reject(transaction.error ?? new Error('Database write aborted'))
+		}
+	})
+}
+
+async function touchTranslation(key: string): Promise<void> {
+	const db = await openDatabase()
+
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(STORE_NAME, 'readwrite')
+		const store = transaction.objectStore(STORE_NAME)
+		const request = store.get(key)
+
+		request.onsuccess = () => {
+			const record = request.result as TranslationRecord | undefined
+
+			if (!record) {
+				return
+			}
+
+			const now = Date.now()
+
+			store.put({
+				...record,
+				createdAt: record.createdAt ?? now,
+				lastUsedAt: now,
+			})
+		}
+
+		request.onerror = () => {
+			reject(request.error ?? new Error('Database read failed'))
+		}
+
+		transaction.oncomplete = () => resolve()
+
+		transaction.onerror = () => {
+			reject(transaction.error ?? new Error('Database update failed'))
+		}
+
+		transaction.onabort = () => {
+			reject(transaction.error ?? new Error('Database update aborted'))
 		}
 	})
 }
@@ -143,12 +182,23 @@ export function translate(
 	const cached = cache.get(key)
 
 	if (cached) {
-		// toast('Translation: runtime cache HIT')
 		console.log('Translation: runtime cache HIT')
+
+		// Update lastUsedAt after the pending translation
+		// has completed, ensuring the record already exists.
+
+		void cached
+			.then(
+				() => touchTranslation(key),
+				() => undefined,
+			)
+			.catch((error: unknown) => {
+				console.log(`Translation: lastUsedAt update failed (${String(error)})`)
+			})
+
 		return cached
 	}
 
-	// toast('Translation: runtime cache MISS')
 	console.log('Translation: runtime cache MISS')
 
 	const promise = fetchCachedTranslation(key, text, source, target).catch(
@@ -172,20 +222,25 @@ async function fetchCachedTranslation(
 	// First, try the persistent cache.
 
 	try {
-		const translation = await readTranslation(key)
+		const record = await readTranslation(key)
 
-		if (translation !== undefined) {
-			// toast('Translation: IndexedDB HIT')
+		if (typeof record?.translation === 'string') {
 			console.log('Translation: IndexedDB HIT')
-			return translation
+
+			// Update usage date, including migration of older records
+			// that don't have date fields yet.
+
+			try {
+				await touchTranslation(key)
+			} catch (error) {
+				console.log(`Translation: lastUsedAt update failed (${String(error)})`)
+			}
+
+			return record.translation
 		}
 
-		// toast('Translation: IndexedDB MISS')
 		console.log('Translation: IndexedDB MISS')
 	} catch (error) {
-		// toast(
-		// 	`Translation: IndexedDB read failed, falling back to API (${String(error)})`,
-		// )
 		console.log(
 			`Translation: IndexedDB read failed, falling back to API (${String(error)})`,
 		)
@@ -200,10 +255,8 @@ async function fetchCachedTranslation(
 
 	try {
 		await writeTranslation(key, translation)
-		// toast('Translation: saved to IndexedDB')
 		console.log('Translation: saved to IndexedDB')
 	} catch (error) {
-		// toast(`Translation: IndexedDB write failed (${String(error)})`)
 		console.log(`Translation: IndexedDB write failed (${String(error)})`)
 	}
 
@@ -221,7 +274,6 @@ async function fetchTranslation(
 		target,
 	})
 
-	// toast('Translation: requesting remote API...')
 	console.log('Translation: requesting remote API...')
 
 	const response = await fetch(`${TRANSLATE_API_URL}?${params}`)
@@ -245,7 +297,6 @@ async function fetchTranslation(
 		throw new Error('Invalid translation response')
 	}
 
-	// toast('Translation: remote API success')
 	console.log('Translation: remote API success')
 
 	return result.translation
