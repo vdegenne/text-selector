@@ -1,3 +1,5 @@
+import { toast } from './snackbar.js'
+
 const TRANSLATE_API_URL =
 	'https://script.google.com/macros/s/AKfycbygynQ_0F018pSlvWglmtnGKfbWRoPGmFCO-9ydu01-IkJPwPHUIVNkyduR0jGTYY94/exec'
 
@@ -173,6 +175,7 @@ export function translate(
 	source = '',
 	target = 'en',
 ): Promise<string> {
+	toast('Translating... Please wait')
 	text = normalizeText(text)
 	source = source.trim()
 	target = target.trim()
