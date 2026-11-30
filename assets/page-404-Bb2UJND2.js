@@ -1,1 +1,0 @@
-import{et as e,gt as t,ht as n,it as r,n as i,nt as a,ut as o}from"./app-shell-C94E7t-H.js";import{t as s}from"./PageElement-DioGVk_X.js";var c=class extends s{render(){return n`404 NOT FOUND`}};c=a([e(`page-404`),r(i),o(t``)],c);export{c as Page404};
