@@ -3,9 +3,9 @@ import { withController } from '@snar/lit'
 import { Debouncer } from '@vdegenne/debouncer'
 import { customElement } from 'custom-element-decorator'
 import { SS } from 'html-vision/ss.js'
-import { css, html, LitElement, type PropertyValues } from 'lit'
+import { css, html, LitElement } from 'lit'
 import { withStyles } from 'lit-with-styles'
-import { property, query, state } from 'lit/decorators.js'
+import { query, state } from 'lit/decorators.js'
 import { jpsyndexAPI } from './api.js'
 import { app } from './app-shell/app-shell.js'
 import { getFontSize } from './functions.js'
@@ -18,6 +18,12 @@ import { store } from './store.js'
 
 @customElement({ name: 'fullscreen-element', inject: true })
 @withStyles(css`
+	md-dialog {
+		--md-sys-color-surface-container-high: var(
+			--md-sys-color-surface-container-lowest
+		);
+		--md-sys-color-on-surface-variant: var(--md-sys-color-on-surface);
+	}
 	#hiragana,
 	.hideable {
 		transition: opacity 0.4s linear;
@@ -33,10 +39,6 @@ import { store } from './store.js'
 `)
 @withController(store)
 class FullscreenElement extends LitElement {
-	/**
-	 * @deprecated
-	 */
-	@property({ type: Boolean }) open = false
 	@state() input = ''
 	@state() collections: RemoteInfo['collections']
 	@state() hiragana: RemoteInfo['hiragana']
@@ -50,9 +52,18 @@ class FullscreenElement extends LitElement {
 			<md-dialog
 				always-full-screen
 				fullscreen
-				?quick="${true}"
-				?open="${this.open}"
-				@closed="${() => (this.open = false)}"
+				quick
+				@opened="${() => {
+					document.documentElement.setAttribute('hide-scrollbar', '')
+					// this.dialog.requestFullscreen()
+					// this.dialog.renderRoot.firstElementChild?.requestFullscreen()
+					document.title += ' (dialog)'
+				}}"
+				@closed="${() => {
+					document.documentElement.removeAttribute('hide-scrollbar')
+					// document.exitFullscreen()
+					document.title = document.title.replace(/ \(dialog\)$/, '')
+				}}"
 			>
 				<div slot="content" class="flex-1 flex flex-col">
 					<div></div>
@@ -67,11 +78,16 @@ class FullscreenElement extends LitElement {
 						<span
 							id="hiragana"
 							class="text-xl"
+							hidden
 							?invisible="${!store.fullScreenShowHiragana}"
 							>${this.hiragana || '　'}</span
 						>
 					</div>
-					<div class="flex items-center justify-start text-lg gap-2" primary>
+					<div
+						class="flex items-center justify-start text-lg gap-2"
+						primary
+						hidden
+					>
 						<md-gb-icon ?invisible="${!this.collections}">verified</md-gb-icon>
 						<div
 							?invisible="${!store.fullScreenShowHiragana}"
@@ -110,26 +126,14 @@ class FullscreenElement extends LitElement {
 		)
 	}
 
-	updated(changed: PropertyValues<this>) {
-		if (changed.has('open')) {
-			if (this.open) {
-				document.documentElement.setAttribute('hide-scrollbar', '')
-				// this.dialog.requestFullscreen()
-				// this.dialog.renderRoot.firstElementChild?.requestFullscreen()
-				document.title += ' (dialog)'
-			} else {
-				document.documentElement.removeAttribute('hide-scrollbar')
-				// document.exitFullscreen()
-				document.title = document.title.replace(/ \(dialog\)$/, '')
-			}
-		}
-	}
-
 	show(input?: string) {
 		// store.fullScreenShowHiragana = false
 		this.updateRemoteInfo.call(input ?? this.input)
 
-		this.open = true
+		this.dialog.show()
+	}
+	close(returnValue?: string) {
+		this.dialog.close(returnValue)
 	}
 
 	private infoPromises = new Map<string, Promise<RemoteInfo>>()
