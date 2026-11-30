@@ -136,6 +136,10 @@ class FullscreenElement extends LitElement {
 		this.dialog.close(returnValue)
 	}
 
+	get open() {
+		return this.dialog.open
+	}
+
 	private infoPromises = new Map<string, Promise<RemoteInfo>>()
 
 	async #fetchInfo(query: string): Promise<RemoteInfo> {

@@ -67,7 +67,7 @@ window.addEventListener('focus', () => {
 		)
 			return
 
-		fullscreenElement.open = false
+		fullscreenElement.close()
 	}
 })
 

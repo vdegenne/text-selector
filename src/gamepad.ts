@@ -241,7 +241,7 @@ class GamepadController extends ReactiveController {
 							// window.close()
 							// closeTab()
 						} else {
-							fullscreenElement.open = false
+							fullscreenElement.close()
 						}
 						break
 				}
@@ -444,7 +444,7 @@ class GamepadController extends ReactiveController {
 							// window.close()
 							closeTab()
 						} else {
-							fullscreenElement.open = false
+							fullscreenElement.close()
 						}
 						break
 					case Mode.PRIMARY:
