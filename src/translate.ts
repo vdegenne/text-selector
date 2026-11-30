@@ -175,7 +175,6 @@ export function translate(
 	source = '',
 	target = 'en',
 ): Promise<string> {
-	toast('Translating... Please wait')
 	text = normalizeText(text)
 	source = source.trim()
 	target = target.trim()
@@ -278,6 +277,7 @@ async function fetchTranslation(
 	})
 
 	console.log('Translation: requesting remote API...')
+	toast('Translating... Please wait')
 
 	const response = await fetch(`${TRANSLATE_API_URL}?${params}`)
 
