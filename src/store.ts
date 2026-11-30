@@ -298,11 +298,11 @@ export class AppStore extends ReactiveController {
 		if (this.input) {
 			if (hasSomeJapanese(this.input)) {
 				store.lang = 'ja'
-				store.bottomRightFeedback = 'Language detected: Ja'
+				store.bottomRightFeedback = 'Language detected: ja'
 			} else {
 				// TODO: More than en
 				store.lang = 'en'
-				store.bottomRightFeedback = 'Language detected: En'
+				store.bottomRightFeedback = 'Language detected: en'
 			}
 		}
 

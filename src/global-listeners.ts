@@ -3,6 +3,7 @@ import { app } from './app-shell/app-shell.js'
 import { fullscreenElement } from './fullscreen-element.js'
 import { openInLocalhost, translateSelection } from './functions.js'
 import { openSettingsDialog } from './imports.js'
+import { toast } from './snackbar.js'
 import { store } from './store.js'
 
 const inputNames = ['INPUT', 'TEXTAREA', 'MD-FILLED-TEXT-FIELD']
@@ -45,6 +46,15 @@ window.addEventListener('keypress', async (event: KeyboardEvent) => {
 
 		case 'l':
 			openInLocalhost()
+			break
+
+		case 'g':
+			store['jaTTS'] = 'gemini'
+			toast('TTS changed to Gemini')
+			break
+		case 'v':
+			store['jaTTS'] = 'voicevox'
+			toast('TTS changed to VOICEVOX')
 			break
 	}
 })

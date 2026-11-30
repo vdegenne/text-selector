@@ -25,7 +25,6 @@ import {
 	rightUpRepeater,
 	upRepeater,
 } from './gamepad-repeaters.js'
-import { kuromoji } from './kuromoji/index.js'
 import { getMainPage } from './pages/index.js'
 import { toast } from './snackbar.js'
 import { store } from './store.js'
@@ -298,7 +297,7 @@ class GamepadController extends ReactiveController {
 				const { content } = app.mainPage.highlighter.getInfo()
 				switch (mode) {
 					case Mode.NORMAL:
-						toast({ message: await kuromoji.toHiragana(content) })
+						app.mainPage.toastHiragana()
 						break
 					case Mode.PRIMARY:
 						app.mainPage.openCNRTLOrJisho()
@@ -362,14 +361,14 @@ class GamepadController extends ReactiveController {
 			})
 
 			gamepad.for(l1).before(async ({ mode }) => {
+				const { content } = app.mainPage.highlighter.getInfo()
 				switch (mode) {
 					case Mode.NORMAL:
-						app.mainPage.openCNRTLOrJisho()
 						app.mainPage.speakSelection()
+						app.mainPage.toastHiragana()
 						break
 
 					case Mode.PRIMARY:
-						const { content } = app.mainPage.highlighter.getInfo()
 						if (content) {
 							// youtubeSearchOpen(`${content} prononciation`)
 							siteDexOpen(content)

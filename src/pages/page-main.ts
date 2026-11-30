@@ -17,6 +17,7 @@ import { playClick } from '../assets/assets.js'
 import { NEW_LINE } from '../constants.js'
 import { fullscreenElement } from '../fullscreen-element.js'
 import { indexesHistory } from '../indexesHistory.js'
+import { kuromoji } from '../kuromoji/index.js'
 import { Language } from '../lang.js'
 import { toast } from '../snackbar.js'
 import { stateless } from '../stateless.js'
@@ -792,7 +793,6 @@ export class PageMain extends PageElement {
 			let url: string
 			if (hasSomeJapanese(content)) {
 				url = jishoUrl(content)
-				return
 			} else {
 				// url = `https://www.cnrtl.fr/definition/${encodeURIComponent(content)}`
 				url = cnrtlUrl(content)
@@ -960,6 +960,13 @@ export class PageMain extends PageElement {
 
 		const next = occurrences[nextIndex]!
 		this.highlighter.highlight(next.start, next.end)
+	}
+
+	async toastHiragana() {
+		const { content } = this.highlighter.getInfo()
+		if (content) {
+			toast({ message: await kuromoji.toHiragana(content) })
+		}
 	}
 }
 
