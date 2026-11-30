@@ -1,5 +1,3 @@
-import { toast } from './snackbar.js'
-
 const TRANSLATE_API_URL =
 	'https://script.google.com/macros/s/AKfycbygynQ_0F018pSlvWglmtnGKfbWRoPGmFCO-9ydu01-IkJPwPHUIVNkyduR0jGTYY94/exec'
 
@@ -40,7 +38,8 @@ function openDatabase(): Promise<IDBDatabase> {
 		return Promise.reject(new Error('IndexedDB is unavailable'))
 	}
 
-	toast('Opening translation database...')
+	// toast('Opening translation database...')
+	console.log('Opening translation database...')
 
 	databasePromise = new Promise((resolve, reject) => {
 		const request = indexedDB.open(DB_NAME, DB_VERSION)
@@ -53,12 +52,14 @@ function openDatabase(): Promise<IDBDatabase> {
 					keyPath: 'key',
 				})
 
-				toast('Translation database initialized')
+				// toast('Translation database initialized')
+				console.log('Translation database initialized')
 			}
 		}
 
 		request.onsuccess = () => {
-			toast('Translation database ready')
+			// toast('Translation database ready')
+			console.log('Translation database ready')
 			resolve(request.result)
 		}
 
@@ -67,7 +68,8 @@ function openDatabase(): Promise<IDBDatabase> {
 		}
 
 		request.onblocked = () => {
-			toast('Translation database opening blocked')
+			// toast('Translation database opening blocked')
+			console.log('Translation database opening blocked')
 		}
 	})
 
@@ -141,11 +143,13 @@ export function translate(
 	const cached = cache.get(key)
 
 	if (cached) {
-		toast('Translation: runtime cache HIT')
+		// toast('Translation: runtime cache HIT')
+		console.log('Translation: runtime cache HIT')
 		return cached
 	}
 
-	toast('Translation: runtime cache MISS')
+	// toast('Translation: runtime cache MISS')
+	console.log('Translation: runtime cache MISS')
 
 	const promise = fetchCachedTranslation(key, text, source, target).catch(
 		(error: unknown) => {
@@ -171,13 +175,18 @@ async function fetchCachedTranslation(
 		const translation = await readTranslation(key)
 
 		if (translation !== undefined) {
-			toast('Translation: IndexedDB HIT')
+			// toast('Translation: IndexedDB HIT')
+			console.log('Translation: IndexedDB HIT')
 			return translation
 		}
 
-		toast('Translation: IndexedDB MISS')
+		// toast('Translation: IndexedDB MISS')
+		console.log('Translation: IndexedDB MISS')
 	} catch (error) {
-		toast(
+		// toast(
+		// 	`Translation: IndexedDB read failed, falling back to API (${String(error)})`,
+		// )
+		console.log(
 			`Translation: IndexedDB read failed, falling back to API (${String(error)})`,
 		)
 	}
@@ -191,9 +200,11 @@ async function fetchCachedTranslation(
 
 	try {
 		await writeTranslation(key, translation)
-		toast('Translation: saved to IndexedDB')
+		// toast('Translation: saved to IndexedDB')
+		console.log('Translation: saved to IndexedDB')
 	} catch (error) {
-		toast(`Translation: IndexedDB write failed (${String(error)})`)
+		// toast(`Translation: IndexedDB write failed (${String(error)})`)
+		console.log(`Translation: IndexedDB write failed (${String(error)})`)
 	}
 
 	return translation
@@ -210,7 +221,8 @@ async function fetchTranslation(
 		target,
 	})
 
-	toast('Translation: requesting remote API...')
+	// toast('Translation: requesting remote API...')
+	console.log('Translation: requesting remote API...')
 
 	const response = await fetch(`${TRANSLATE_API_URL}?${params}`)
 
@@ -233,7 +245,8 @@ async function fetchTranslation(
 		throw new Error('Invalid translation response')
 	}
 
-	toast('Translation: remote API success')
+	// toast('Translation: remote API success')
+	console.log('Translation: remote API success')
 
 	return result.translation
 }
