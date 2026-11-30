@@ -1,3 +1,4 @@
+import { type MdDialog } from '@material/web/dialog/dialog.js'
 import { withController } from '@snar/lit'
 import { Debouncer } from '@vdegenne/debouncer'
 import { customElement } from 'custom-element-decorator'
@@ -12,8 +13,8 @@ import { RemoteInfo, stateless } from './stateless.js'
 import { store } from './store.js'
 
 // TODO: remove when expressive elements are officially released
-import { type DialogElement } from '@mahmoodkhalil/material-web-3-demo/labs/gb/components/dialog/dialog-element.js'
-import '@mahmoodkhalil/material-web-3-demo/labs/gb/components/dialog/md-gb-dialog.js'
+// import { type DialogElement } from '@mahmoodkhalil/material-web-3-demo/labs/gb/components/dialog/dialog-element.js'
+// import '@mahmoodkhalil/material-web-3-demo/labs/gb/components/dialog/md-gb-dialog.js'
 
 @customElement({ name: 'fullscreen-element', inject: true })
 @withStyles(css`
@@ -42,11 +43,13 @@ class FullscreenElement extends LitElement {
 
 	// @state() showHiragana = false
 
-	@query('md-gb-dialog') dialog!: DialogElement
+	@query('md-dialog') dialog!: MdDialog
 
 	protected render() {
 		return html`<!-- -->
-			<md-gb-dialog
+			<md-dialog
+				always-full-screen
+				fullscreen
 				?quick="${true}"
 				?open="${this.open}"
 				@closed="${() => (this.open = false)}"
@@ -81,7 +84,7 @@ class FullscreenElement extends LitElement {
 						</div>
 					</div>
 				</div>
-			</md-gb-dialog>
+			</md-dialog>
 			<!-- -->`
 	}
 

@@ -1,11 +1,11 @@
-import {NEW_LINE} from './constants.js'
+import { NEW_LINE } from './constants.js'
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, {
 	granularity: 'grapheme',
 })
 
 export function splitLetters(text: string) {
-	return [...graphemeSegmenter.segment(text)].map(({segment}) => segment)
+	return [...graphemeSegmenter.segment(text)].map(({ segment }) => segment)
 }
 
 export function utf16IndexToGraphemeIndex(text: string, index: number): number {
@@ -63,7 +63,7 @@ export function getWordBoundaries(
 	startIndex: number,
 	endIndex: number = startIndex,
 	options?: Partial<GetWordBoundariesOptions>,
-): {start: number; end: number} {
+): { start: number; end: number } {
 	const initialType = getCharType(letters[startIndex])
 
 	while (startIndex > 0 && isWordChar(letters[startIndex - 1])) {
@@ -96,14 +96,14 @@ export function getWordBoundaries(
 		endIndex++
 	}
 
-	return {start: startIndex, end: endIndex}
+	return { start: startIndex, end: endIndex }
 }
 
 export function getLineBoundaries(
 	letters: string[],
 	startIndex: number,
 	endIndex: number = startIndex,
-): {start: number; end: number} {
+): { start: number; end: number } {
 	while (startIndex > 0 && letters[startIndex - 1] !== NEW_LINE) {
 		startIndex--
 	}
@@ -112,13 +112,13 @@ export function getLineBoundaries(
 		endIndex++
 	}
 
-	return {start: startIndex, end: endIndex}
+	return { start: startIndex, end: endIndex }
 }
 
 export function getSpecialBoundaries(
 	letters: string[],
 	index: number,
-): {start: number; end: number} | null {
+): { start: number; end: number } | null {
 	const text = letters.join('')
 
 	const patterns = [
@@ -161,7 +161,7 @@ export function getSpecialBoundaries(
 			end--
 
 			if (index >= start && index <= end) {
-				return {start, end}
+				return { start, end }
 			}
 		}
 	}
@@ -305,4 +305,25 @@ export function breakSentence(
 			.filter(Boolean)
 			.join('\n')
 	)
+}
+
+export function findOccurrences(
+	letters: string[],
+	word: string,
+): { start: number; end: number }[] {
+	const wordLetters = splitLetters(word)
+	if (!wordLetters.length) return []
+
+	const occurrences: { start: number; end: number }[] = []
+
+	for (let i = 0; i <= letters.length - wordLetters.length; i++) {
+		if (wordLetters.every((letter, j) => letters[i + j] === letter)) {
+			occurrences.push({
+				start: i,
+				end: i + wordLetters.length - 1,
+			})
+		}
+	}
+
+	return occurrences
 }

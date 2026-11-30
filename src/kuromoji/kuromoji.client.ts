@@ -1,4 +1,5 @@
 import type { KuromojiOptions, KuromojiProgress } from '@vdegenne/kuromoji'
+import { hasSomeJapanese } from 'asian-regexps'
 
 type WorkerResponse =
 	| { type: 'ready' }
@@ -73,7 +74,7 @@ export class Kuromoji {
 	}
 
 	toHiragana(text: string): Promise<string> {
-		if (!text) return Promise.resolve(text)
+		if (!text && !hasSomeJapanese(text)) return Promise.resolve(text)
 
 		return new Promise((resolve, reject) => {
 			const id = ++this.requestId

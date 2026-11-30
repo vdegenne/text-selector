@@ -1,32 +1,21 @@
 import { cssModules } from '@vdegenne/vite-plugin-css-modules'
 import { materialShell } from 'material-shell/vite.js'
 import { materialWebAll } from 'material-web-all-plugin/vite'
-import { visualizer } from 'rollup-plugin-visualizer'
-import { defineConfig, PluginOption } from 'vite'
+import { defineConfig, type PluginOption } from 'vite'
 
-const plugins: PluginOption[] = [
-	visualizer({
-		filename: './dist/stats.html',
-		gzipSize: true,
-		brotliSize: true,
-		open: false,
-	}),
-	// {
-	// 	name: 'ignore-file-change',
-	// 	handleHotUpdate({ file, server }) {
-	// 		// console.log(file);
-	// 		if (
-	// 			['data.json', 'server.js', 'server.ts'].some((ignore) =>
-	// 				file.endsWith(ignore),
-	// 			)
-	// 		) {
-	// 			// Ne rien faire = ne pas déclencher de HMR ni de reload
-	// 			return []
-	// 		}
-	// 	},
-	// },
-	cssModules(),
-]
+const plugins: PluginOption[] = []
+
+try {
+	const { visualizer } = await import('rollup-plugin-visualizer')
+	plugins.push(
+		visualizer({
+			filename: './dist/stats.html',
+			gzipSize: true,
+			brotliSize: true,
+			open: true,
+		}),
+	)
+} catch {}
 
 if (process.env.NODE_ENV?.startsWith('dev')) {
 	try {
@@ -38,13 +27,31 @@ if (process.env.NODE_ENV?.startsWith('dev')) {
 			}),
 		)
 	} catch {}
+
+	// try {
+	// 	plugins.push({
+	// 		name: 'ignore-file-change',
+	// 		handleHotUpdate({ file, server }) {
+	// 			// console.log(file);
+	// 			if (
+	// 				['data.json', 'server.js', 'server.ts'].some((ignore) =>
+	// 					file.endsWith(ignore),
+	// 				)
+	// 			) {
+	// 				// Ne rien faire = ne pas déclencher de HMR ni de reload
+	// 				return []
+	// 			}
+	// 		},
+	// 	})
+	// } catch {}
 }
 
 plugins.push(
+	cssModules(),
 	materialShell({
 		// pathToDefaultMaterialStyleSheet: './src/styles/stylesheets/material.css',
 	}),
-	materialWebAll({ emulateProduction: true }),
+	materialWebAll({ emulateProduction: false }),
 	// mdicon2svg({
 	// 	variant: 'rounded',
 	// 	include: [

@@ -5,6 +5,7 @@ import {
 	chatGptMediatorOpen,
 	chatGptMediatorUrl,
 	cnrtlUrl,
+	jishoUrl,
 } from '@vdegenne/links'
 import { speakEnglish } from '@vdegenne/speech'
 import { hasSomeJapanese } from 'asian-regexps'
@@ -16,12 +17,12 @@ import { playClick } from '../assets/assets.js'
 import { NEW_LINE } from '../constants.js'
 import { fullscreenElement } from '../fullscreen-element.js'
 import { indexesHistory } from '../indexesHistory.js'
-import { kuromoji } from '../kuromoji/index.js'
 import { Language } from '../lang.js'
 import { toast } from '../snackbar.js'
 import { stateless } from '../stateless.js'
 import { store } from '../store.js'
 import {
+	findOccurrences,
 	getCharType,
 	getSpecialBoundaries,
 	getTextInfo,
@@ -59,6 +60,15 @@ declare global {
 		color: var(--md-sys-color-on-surface);
 		color: var(--md-sys-color-on-primary);
 		color: var(--md-sys-color-on-primary-container);
+
+		background-color: var(--md-sys-color-surface-container-highest);
+		color: var(--md-sys-color-on-surface-container);
+
+		background-color: var(--md-sys-color-primary);
+		color: var(--md-sys-color-on-primary);
+
+		background-color: var(--md-sys-color-secondary-container);
+		color: var(--md-sys-color-on-secondary-container);
 	}
 
 	:host([special]) .letter[highlight1] {
@@ -66,6 +76,9 @@ declare global {
 		color: var(--md-sys-color-on-tertiary-container);
 		background-color: var(--md-sys-color-secondary-container);
 		color: var(--md-sys-color-on-secondary-container);
+
+		background-color: var(--md-sys-color-primary-container);
+		color: var(--md-sys-color-on-primary-container);
 	}
 
 	.letters {
@@ -121,24 +134,24 @@ export class PageMain extends PageElement {
 
 	#onHighlightChange = new Debouncer(
 		async () => {
-			const { highlightContent } = this.highlighter.getInfo()
-			if (highlightContent) {
-				// const hiragana = await toHiragana(highlightContent)
+			const { content } = this.highlighter.getInfo()
+			if (content) {
+				// const hiragana = await toHiragana(content)
 				// toast({ message: hiragana })
 				// fullscreenElement.hiragana = hiragana
 
-				// fullscreenElement.input = highlightContent
+				// fullscreenElement.input = content
 				// fullscreenElement.updateRemoteInfo.cancel()
-				// if (highlightContent.length < 15) {
-				// 	const info = stateless.remoteInfoMap[highlightContent]
+				// if (content.length < 15) {
+				// 	const info = stateless.remoteInfoMap[content]
 				// 	if (info && info.collections) {
-				// 		fullscreenElement.updateRemoteInfo.call(highlightContent)
+				// 		fullscreenElement.updateRemoteInfo.call(content)
 				// 	} else {
-				// 		fullscreenElement.updateRemoteInfo.debounce(highlightContent)
+				// 		fullscreenElement.updateRemoteInfo.debounce(content)
 				// 	}
 				// }
 				//
-				// fullscreenElement.hiragana = await toHiragana(highlightContent)
+				// fullscreenElement.hiragana = await toHiragana(content)
 			}
 		},
 		500,
@@ -191,20 +204,21 @@ export class PageMain extends PageElement {
 
 			// this.special = false
 			// stateless.feedback = ''
-			const { highlightContent } = info
-			if (highlightContent) {
+			// const { content } = info
+			const content = this.getContent()
+			if (content) {
 				fullscreenElement.updateRemoteInfo.call('')
-				fullscreenElement.input = highlightContent
-				if (highlightContent.length < 15) {
-					const info = stateless.remoteInfoMap[highlightContent]
+				fullscreenElement.input = content
+				if (content.length < 15) {
+					const info = stateless.remoteInfoMap[content]
 					if (info && info.hiragana) {
 						fullscreenElement.hiragana = info.hiragana
 					}
 					if (info && info.collections) {
-						toast('retrieved ')
-						fullscreenElement.updateRemoteInfo.call(highlightContent)
+						// toast('retrieved ')
+						fullscreenElement.updateRemoteInfo.call(content)
 					} else {
-						fullscreenElement.updateRemoteInfo.debounce(highlightContent)
+						fullscreenElement.updateRemoteInfo.debounce(content)
 					}
 				}
 
@@ -733,13 +747,13 @@ export class PageMain extends PageElement {
 	}
 
 	addCurrentSelectionToJpSynDex() {
-		const { highlightContent } = this.highlighter.getInfo()
-		if (highlightContent) {
+		const { content } = this.highlighter.getInfo()
+		if (content) {
 			document.dispatchEvent(
 				new CustomEvent('add-jpsyndex-item', {
 					bubbles: true,
 					detail: {
-						word: highlightContent,
+						word: content,
 					},
 				}),
 			)
@@ -773,16 +787,15 @@ export class PageMain extends PageElement {
 	}
 
 	async openCNRTLOrJisho() {
-		const { highlightContent } = this.highlighter.getInfo()
-		if (highlightContent) {
+		const { content } = this.highlighter.getInfo()
+		if (content) {
 			let url: string
-			if (hasSomeJapanese(highlightContent)) {
-				// url = jishoUrl(highlightContent)
-				toast({ message: await kuromoji.toHiragana(highlightContent) })
+			if (hasSomeJapanese(content)) {
+				url = jishoUrl(content)
 				return
 			} else {
-				// url = `https://www.cnrtl.fr/definition/${encodeURIComponent(highlightContent)}`
-				url = cnrtlUrl(highlightContent)
+				// url = `https://www.cnrtl.fr/definition/${encodeURIComponent(content)}`
+				url = cnrtlUrl(content)
 			}
 			if (store.mostHighlightedOpenInSameTab && this.isMostHighlighted()) {
 				window.location.href = url
@@ -890,6 +903,63 @@ export class PageMain extends PageElement {
 			default:
 				speakEnglish(text)
 		}
+	}
+
+	search(
+		word: string,
+		{ fromCursor = true }: { fromCursor?: boolean } = {},
+	): void {
+		const occurrences = findOccurrences(stateless.cleanLetters, word)
+
+		if (!occurrences.length) {
+			toast(`"${word}" not found`)
+			return
+		}
+
+		const { highlightIndexStart, highlightIndexEnd } =
+			this.highlighter.getInfo()
+
+		const currentIndex = occurrences.findIndex(
+			({ start, end }) =>
+				start === highlightIndexStart && end === highlightIndexEnd,
+		)
+
+		if (currentIndex !== -1) {
+			if (occurrences.length === 1) {
+				toast(`No other occurrence of "${word}"`)
+				return
+			}
+
+			const next = occurrences[(currentIndex + 1) % occurrences.length]!
+			this.highlighter.highlight(next.start, next.end)
+			return
+		}
+
+		let nextIndex = 0
+
+		if (fromCursor) {
+			const cursor =
+				highlightIndexStart === highlightIndexEnd
+					? highlightIndexStart
+					: highlightIndexEnd + 1
+
+			const containingIndex = occurrences.findIndex(
+				({ start, end }) => cursor >= start && cursor <= end,
+			)
+
+			if (containingIndex !== -1) {
+				nextIndex = containingIndex
+			} else {
+				const afterCursorIndex = occurrences.findIndex(
+					({ start }) => start >= cursor,
+				)
+
+				nextIndex = afterCursorIndex === -1 ? 0 : afterCursorIndex
+			}
+		}
+
+		const next = occurrences[nextIndex]!
+		this.highlighter.highlight(next.start, next.end)
 	}
 }
 

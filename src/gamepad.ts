@@ -25,6 +25,7 @@ import {
 	rightUpRepeater,
 	upRepeater,
 } from './gamepad-repeaters.js'
+import { kuromoji } from './kuromoji/index.js'
 import { getMainPage } from './pages/index.js'
 import { toast } from './snackbar.js'
 import { store } from './store.js'
@@ -293,56 +294,55 @@ class GamepadController extends ReactiveController {
 				}
 			})
 
-			gamepad.for(dpadright).before(({ mode }) => {
+			gamepad.for(dpadright).before(async ({ mode }) => {
+				const { content } = app.mainPage.highlighter.getInfo()
 				switch (mode) {
 					case Mode.NORMAL:
-						app.mainPage.openCNRTLOrJisho()
+						toast({ message: await kuromoji.toHiragana(content) })
 						break
 					case Mode.PRIMARY:
-						{
-							const { highlightContent } = app.mainPage.highlighter.getInfo()
-							if (highlightContent) {
-								japaneseSentenceBreakerOpen(highlightContent)
-							}
-						}
+						app.mainPage.openCNRTLOrJisho()
+						break
+					case Mode.SECONDARY:
+						japaneseSentenceBreakerOpen(content)
 						break
 				}
 			})
 
 			gamepad.for(dpadup).before(async ({ mode }) => {
-				const { highlightContent } = app.mainPage.highlighter.getInfo()
-				if (!highlightContent) return
+				const { content } = app.mainPage.highlighter.getInfo()
+				if (!content) return
 
 				switch (mode) {
 					case Mode.NORMAL:
 						// translateSelection()
-						// googleTranslateOpen(highlightContent, 'french')
-						const translation = await translate(highlightContent, '', 'fr')
+						// googleTranslateOpen(content, 'french')
+						const translation = await translate(content, '', 'fr')
 						if (translation) {
 							toast(translation, { timeoutMs: 9000 })
 						}
 						break
 					case Mode.PRIMARY:
-						japsyndexOpen(highlightContent)
+						japsyndexOpen(content)
 						break
 					case Mode.TERTIARY:
-						googleTranslateOpen(highlightContent, 'french')
+						googleTranslateOpen(content, 'french')
 						break
 				}
 			})
 
 			gamepad.for(dpaddown).before(({ mode }) => {
-				const { highlightContent } = app.mainPage.highlighter.getInfo()
-				if (highlightContent) {
+				const { content } = app.mainPage.highlighter.getInfo()
+				if (content) {
 					switch (mode) {
 						case Mode.NORMAL:
 							if (
 								store.mostHighlightedOpenInSameTab &&
 								app.mainPage.isMostHighlighted()
 							) {
-								window.location.href = googleImagesUrl(highlightContent)
+								window.location.href = googleImagesUrl(content)
 							} else {
-								googleImagesOpen(highlightContent)
+								googleImagesOpen(content)
 							}
 							break
 						case Mode.PRIMARY:
@@ -350,11 +350,11 @@ class GamepadController extends ReactiveController {
 								store.mostHighlightedOpenInSameTab &&
 								app.mainPage.isMostHighlighted()
 							) {
-								// window.location.href = lazyMapUrl(highlightContent)
-								window.location.href = lensHistoryUrl(highlightContent)
+								// window.location.href = lazyMapUrl(content)
+								window.location.href = lensHistoryUrl(content)
 							} else {
-								// lazyMapOpen(highlightContent)
-								lensHistoryOpen(highlightContent, true)
+								// lazyMapOpen(content)
+								lensHistoryOpen(content, true)
 							}
 							break
 					}
@@ -364,13 +364,14 @@ class GamepadController extends ReactiveController {
 			gamepad.for(l1).before(async ({ mode }) => {
 				switch (mode) {
 					case Mode.NORMAL:
+						app.mainPage.openCNRTLOrJisho()
 						app.mainPage.speakSelection()
 						break
 
 					case Mode.PRIMARY:
 						const { content } = app.mainPage.highlighter.getInfo()
 						if (content) {
-							// youtubeSearchOpen(`${highlightContent} prononciation`)
+							// youtubeSearchOpen(`${content} prononciation`)
 							siteDexOpen(content)
 						}
 						break
@@ -448,11 +449,10 @@ class GamepadController extends ReactiveController {
 						}
 						break
 					case Mode.PRIMARY:
-						const { highlightContent, content } =
-							app.mainPage.highlighter.getInfo()
+						const { content } = app.mainPage.highlighter.getInfo()
 						if (content) {
 							toggleSaveWord(store.lang, content)
-							// store.toggleFavorite(highlightContent)
+							// store.toggleFavorite(content)
 						}
 						break
 				}
@@ -461,9 +461,9 @@ class GamepadController extends ReactiveController {
 			gamepad.for(back).before(({ mode }) => {
 				switch (mode) {
 					case Mode.NORMAL:
-						const { highlightContent } = app.mainPage.highlighter.getInfo()
-						if (highlightContent) {
-							fullscreenElement.show(highlightContent)
+						const { content } = app.mainPage.highlighter.getInfo()
+						if (content) {
+							fullscreenElement.show(content)
 						}
 						break
 				}
