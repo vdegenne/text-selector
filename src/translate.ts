@@ -16,6 +16,7 @@ interface TranslationRecord {
 	translation: string
 	createdAt: number
 	lastUsedAt: number
+	count: number
 }
 
 function normalizeText(text: string): string {
@@ -116,6 +117,7 @@ async function writeTranslation(
 			translation,
 			createdAt: now,
 			lastUsedAt: now,
+			count: 0,
 		} satisfies TranslationRecord)
 
 		transaction.oncomplete = () => resolve()
@@ -151,6 +153,7 @@ async function touchTranslation(key: string): Promise<void> {
 				...record,
 				createdAt: record.createdAt ?? now,
 				lastUsedAt: now,
+				count: (record.count ?? 0) + 1,
 			})
 		}
 
@@ -170,6 +173,14 @@ async function touchTranslation(key: string): Promise<void> {
 	})
 }
 
+function trackTranslationUsage(promise: Promise<string>, key: string): void {
+	void promise
+		.then(() => touchTranslation(key))
+		.catch((error: unknown) => {
+			console.log(`Translation: usage update failed (${String(error)})`)
+		})
+}
+
 export function translate(
 	text: string,
 	source = '',
@@ -186,17 +197,7 @@ export function translate(
 	if (cached) {
 		console.log('Translation: runtime cache HIT')
 
-		// Update lastUsedAt after the pending translation
-		// has completed, ensuring the record already exists.
-
-		void cached
-			.then(
-				() => touchTranslation(key),
-				() => undefined,
-			)
-			.catch((error: unknown) => {
-				console.log(`Translation: lastUsedAt update failed (${String(error)})`)
-			})
+		trackTranslationUsage(cached, key)
 
 		return cached
 	}
@@ -211,6 +212,8 @@ export function translate(
 	)
 
 	cache.set(key, promise)
+
+	trackTranslationUsage(promise, key)
 
 	return promise
 }
@@ -228,15 +231,6 @@ async function fetchCachedTranslation(
 
 		if (typeof record?.translation === 'string') {
 			console.log('Translation: IndexedDB HIT')
-
-			// Update usage date, including migration of older records
-			// that don't have date fields yet.
-
-			try {
-				await touchTranslation(key)
-			} catch (error) {
-				console.log(`Translation: lastUsedAt update failed (${String(error)})`)
-			}
 
 			return record.translation
 		}
