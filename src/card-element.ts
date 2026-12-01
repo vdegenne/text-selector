@@ -14,7 +14,10 @@ class CardElement extends LitElement {
 		// .replace(/^./, (c) => c.toUpperCase())
 
 		return html`<!-- -->
-			<md-elevated-card class="text-(--md-sys-color-on-surface)">
+			<md-gb-card
+				color="elevated"
+				class="text-(--md-sys-color-on-surface) w-full"
+			>
 				<div
 					id="content"
 					class="flex flex-col flex-1 justify-between gap-4 p-4"
@@ -22,7 +25,7 @@ class CardElement extends LitElement {
 					${headline ? html`<div>${headline}</div>` : null}
 					<slot></slot>
 				</div>
-			</md-elevated-card>
+			</md-gb-card>
 			<!-- -->`
 	}
 }

@@ -425,10 +425,12 @@ class GamepadController extends ReactiveController {
 						break
 
 					case Mode.PRIMARY:
-						if (store.jaTTS === 'kokoro') {
+						if (store.jaTTS === 'gemini') {
 							store.jaTTS = 'voicevox'
-						} else {
-							store.jaTTS = 'kokoro'
+							toast('TTS changed to VOICEVOX')
+						} else if (store.jaTTS === 'voicevox') {
+							store.jaTTS = 'gemini'
+							toast('TTS changed to Gemini')
 						}
 						break
 					case Mode.SECONDARY:

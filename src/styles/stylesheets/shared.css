@@ -95,3 +95,25 @@ md-dialog header {
 /* 	--md-list-item-trailing-space: 0; */
 /* 	padding: 12px 16px; */
 /* } */
+
+md-icon {
+	font-variation-settings: 'FILL' 1;
+}
+
+md-gb-list-item {
+	--md-sys-color-surface: var(--md-sys-color-surface-container);
+}
+
+md-gb-dialog {
+	--min-width: 400px;
+}
+
+/* the following should be removed when it's fixed */
+md-gb-split-button button {
+	height: 100%;
+}
+
+md-gb-menu {
+	max-height: min(400px, calc(100dvh - 32px));
+	overflow-y: auto;
+}
