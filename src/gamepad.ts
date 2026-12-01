@@ -297,7 +297,7 @@ class GamepadController extends ReactiveController {
 				const { content } = app.mainPage.highlighter.getInfo()
 				switch (mode) {
 					case Mode.NORMAL:
-						app.mainPage.toastHiragana()
+						// app.mainPage.toastHiragana()
 						break
 					case Mode.PRIMARY:
 						app.mainPage.openCNRTLOrJisho()
@@ -316,9 +316,13 @@ class GamepadController extends ReactiveController {
 					case Mode.NORMAL:
 						// translateSelection()
 						// googleTranslateOpen(content, 'french')
-						const translation = await translate(content, '', 'fr')
-						if (translation) {
-							toast(translation, { timeoutMs: 9000 })
+						try {
+							const translation = await translate(content, '', 'fr')
+							if (translation) {
+								toast(translation, { timeoutMs: 9000 })
+							}
+						} catch (err) {
+							toast(err)
 						}
 						break
 					case Mode.PRIMARY:
