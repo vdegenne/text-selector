@@ -51,7 +51,7 @@ plugins.push(
 	materialShell({
 		// pathToDefaultMaterialStyleSheet: './src/styles/stylesheets/material.css',
 	}),
-	materialWebAll({ emulateProduction: false }),
+	materialWebAll({ emulateProduction: true }),
 	// mdicon2svg({
 	// 	variant: 'rounded',
 	// 	include: [

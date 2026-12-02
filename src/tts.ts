@@ -5,7 +5,7 @@ import {
 	SpeechOptions as GeminiSpeechOptions,
 } from '@vdegenne/gemini-tts-proxy/core'
 import { KokoroProxyClient } from '@vdegenne/kokoro-proxy'
-import { VoicevoxProxyClient } from '@vdegenne/voicevox'
+import { VoicevoxProxyClient } from '@vdegenne/voicevox-proxy'
 import { handleAsync } from './errors.js'
 import { getLanguageCode, Language } from './lang.js'
 import { toast } from './snackbar.js'
@@ -18,7 +18,7 @@ export const geminiTtsProxy = new GeminiTtsProxyClient({
 
 // Voicevox and Kokoro use local servers
 export const voicevoxProxy = new VoicevoxProxyClient({
-	endpoint: 'http://127.0.0.1:50021',
+	endpoint: 'http://127.0.0.1:50022',
 })
 export const kokoroProxy = new KokoroProxyClient({
 	endpoint: 'http://127.0.0.1:3000',
@@ -72,6 +72,7 @@ export const ttsPlayer = new AudioPlayer(
 				switch (store.jaTTS) {
 					case 'voicevox': {
 						await prepareVoicevoxVoice()
+						// const voice = getVoiceInfo('WhiteCUL (ノーマル)')
 
 						return voicevoxProxy.createAudioRequest({
 							input: text,
@@ -118,24 +119,37 @@ export async function playTTS(text: string, lang: Language) {
 }
 
 export async function prepareVoicevoxVoice() {
-	const voices = await voicevoxProxy.getVoices()
+	const speakers = await voicevoxProxy.getSpeakers()
 
-	if (voices.length === 0) {
-		throw new Error('No VOICEVOX voices available')
+	const styles = speakers.flatMap(function (speaker) {
+		return speaker.styles.map(function (style) {
+			return {
+				name: `${speaker.name} (${style.name})`,
+				id: style.id,
+			}
+		})
+	})
+
+	if (styles.length === 0) {
+		throw new Error('No VOICEVOX speakers available')
 	}
 
 	if (store.voicevoxRandom) {
-		const randomVoice = voices[Math.floor(Math.random() * voices.length)]
-		store.voicevoxVoiceId = randomVoice.id
+		const randomStyle = styles[Math.floor(Math.random() * styles.length)]
+		store.voicevoxVoiceId = randomStyle.id
 	}
 
-	const voice = voices.find((voice) => voice.id === store.voicevoxVoiceId)
+	const style = styles.find(function (style) {
+		return style.id === store.voicevoxVoiceId
+	})
 
-	if (!voice) {
-		throw new Error(`VOICEVOX voice not found: ${store.voicevoxVoiceId}`)
+	if (!style) {
+		throw new Error(
+			`VOICEVOX speaker style not found: ${store.voicevoxVoiceId}`,
+		)
 	}
 
-	store.bottomRightFeedback = `voicevox: ${voice.name}`
+	store.bottomRightFeedback = `voicevox: ${style.name}`
 }
 
 export function setGeminiRandomVoice() {
