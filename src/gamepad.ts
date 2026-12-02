@@ -319,7 +319,7 @@ class GamepadController extends ReactiveController {
 						try {
 							const translation = await translate(content, '', 'fr')
 							if (translation) {
-								toast(translation, { timeoutMs: 9000 })
+								toast({ message: translation, duration: 9000 })
 							}
 						} catch (err) {
 							toast(err)
@@ -386,12 +386,17 @@ class GamepadController extends ReactiveController {
 							// !store.voicevoxRandom
 						) {
 							// TODO:
-							const voices = await voicevoxProxy.getVoices()
+							const speakers = await voicevoxProxy.getSpeakers()
+							speakers.find((s) => s.name === '')
 
 							// if (store.voicevoxRandom) {
-							const randomVoice =
-								voices[Math.floor(Math.random() * voices.length)]
-							store.voicevoxVoiceId = randomVoice.id
+							const randomSpeaker =
+								speakers[Math.floor(Math.random() * speakers.length)]
+							const randomStyle =
+								randomSpeaker.styles[
+									Math.floor(Math.random() * randomSpeaker.styles.length)
+								]
+							store.voicevoxVoiceId = randomStyle.id
 							// }
 						}
 						if (
