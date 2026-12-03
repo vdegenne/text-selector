@@ -1,12 +1,10 @@
-import {type PropertyValues} from 'snar'
-import {splitLetters} from './functions.js'
-import {visibilityCheck} from 'html-vision'
-// import {toast} from 'toastit'
+import { visibilityCheck } from 'html-vision'
+import { type PropertyValues } from 'snar'
+import { toast } from './snackbar.js'
 
-export function copyToClipboard(text: string | number) {
+export function copyToClipboard(text: string | number, toastLabel?: string) {
 	navigator.clipboard.writeText(text + '')
-	// TODO: be careful activating that if you share utils with server.
-	// toast('Copied to clipboard.')
+	toast(toastLabel ?? 'Copied to clipboard.')
 }
 
 export function sleep(milli: number = 1000) {
@@ -57,7 +55,7 @@ export function redispatchEvent(element: Element, event: Event) {
 	return dispatched
 }
 
-const eventOpts = {composed: true, bubbles: true}
+const eventOpts = { composed: true, bubbles: true }
 export function getElementsTree(node: Element): Promise<Element[]> {
 	return new Promise((resolve, _reject) => {
 		function f(event: Event) {
@@ -100,7 +98,7 @@ export function random(min: number, max: number, decimal = 0): number {
 }
 
 export function saveDataToFile(data: string, filename: string): void {
-	const blob = new Blob([data], {type: 'text/plain'})
+	const blob = new Blob([data], { type: 'text/plain' })
 	const link = document.createElement('a')
 	link.download = filename
 	link.href = URL.createObjectURL(blob)
@@ -241,7 +239,7 @@ export function loremIpsum(paragraphs: number = 1): string {
  * Returns a new reference
  */
 export function removeObjectKeys(arr: any, keys: string[]) {
-	const clone = {...arr}
+	const clone = { ...arr }
 	for (const key of keys) {
 		delete clone[key]
 	}

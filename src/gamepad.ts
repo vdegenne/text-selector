@@ -110,10 +110,7 @@ class GamepadController extends ReactiveController {
 						const content = app.mainPage.getContent()
 						if (content) {
 							const message = `[${content}]`
-							copyToClipboard(message)
-							toast({
-								message,
-							})
+							copyToClipboard(message, message)
 						}
 						break
 				}

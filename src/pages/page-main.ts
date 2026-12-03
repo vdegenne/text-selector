@@ -248,7 +248,8 @@ export class PageMain extends PageElement {
 							: // : letter.innerText?.trim()
 								letter.innerText
 					})
-					.join(''),
+					.join('')
+					.trim(),
 			}
 		},
 	})
@@ -764,8 +765,7 @@ export class PageMain extends PageElement {
 	copySelectionToClipBoard() {
 		const { content } = this.highlighter.getInfo()
 		if (content) {
-			copyToClipboard(content)
-			toast(content, { timeoutMs: 1500 })
+			copyToClipboard(content, content)
 		}
 	}
 

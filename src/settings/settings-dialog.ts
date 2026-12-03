@@ -23,7 +23,6 @@ import { type DialogElement } from '@mahmoodkhalil/material-web-3-demo/labs/gb/c
 import '@mahmoodkhalil/material-web-3-demo/labs/gb/components/dialog/md-gb-dialog.js'
 import '@mahmoodkhalil/material-web-3-demo/labs/gb/components/textfield/md-gb-text-field.js'
 import { TextFieldElement } from '@mahmoodkhalil/material-web-3-demo/labs/gb/components/textfield/text-field-element.js'
-import { toast } from '../snackbar.js'
 
 type TtsSelectedLabel = 'JA' | 'EN' | 'FR'
 
@@ -245,8 +244,7 @@ export class SettingsDialog extends LitElement {
 									form=""
 									@click="${() => {
 										if (store.geminiApiKey) {
-											copyToClipboard(store.geminiApiKey)
-											toast('API key copied')
+											copyToClipboard(store.geminiApiKey, 'API key copied')
 										}
 									}}"
 								>

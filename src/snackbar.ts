@@ -6,6 +6,8 @@ import type {
 	SnackbarResult,
 } from '@mahmoodkhalil/material-web-3-demo/labs/gb/components/snackbar/snackbar-host-element.js'
 
+type ToastOptions = Omit<ShowSnackbarOptions, 'message'>
+
 let host: SnackbarHostElement | null = null
 
 function getHost() {
@@ -18,12 +20,25 @@ function getHost() {
 	return host
 }
 
+export function toast(): Promise<SnackbarResult>
 export function toast(
-	options: string | ShowSnackbarOptions,
+	message: string,
+	options?: ToastOptions,
+): Promise<SnackbarResult>
+export function toast(options: ShowSnackbarOptions): Promise<SnackbarResult>
+
+export function toast(
+	messageOrOptions?: string | ShowSnackbarOptions,
+	options: ToastOptions = {},
 ): Promise<SnackbarResult> {
+	const config: ShowSnackbarOptions =
+		typeof messageOrOptions === 'string'
+			? { ...options, message: messageOrOptions }
+			: (messageOrOptions ?? { message: 'hello world' })
+
 	return getHost().showSnackbar({
-		...(typeof options === 'string' ? { message: options } : options),
-		replace: typeof options === 'string' ? true : (options.replace ?? true),
+		...config,
+		replace: config.replace ?? true,
 	})
 }
 
