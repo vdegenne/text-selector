@@ -1,10 +1,10 @@
 import '@material/web/all.js'
 import '@material/web/labs/gb/components/all.js'
 
-import mahmoodStyles from '@mahmoodkhalil/material-web-3-demo/labs/gb/styles/m3.cssresult.js'
+// import mahmoodStyles from '@mahmoodkhalil/material-web-3-demo/labs/gb/styles/m3.cssresult.js'
 import { adoptStyles } from '@material/web/labs/gb/styles/adopt-styles.js'
 import m3Styles from '@material/web/labs/gb/styles/m3.cssresult.js'
-adoptStyles(document, [m3Styles, mahmoodStyles])
+adoptStyles(document, [m3Styles /*mahmoodStyles*/])
 
 export function scan() {
 	// prettier-ignore

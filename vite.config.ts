@@ -12,7 +12,7 @@ try {
 			filename: './dist/stats.html',
 			gzipSize: true,
 			brotliSize: true,
-			open: false,
+			open: true,
 		}),
 	)
 } catch {}
