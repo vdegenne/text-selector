@@ -1,1 +1,0 @@
-import{_t as e,et as t,ft as n,rt as r}from"./app-shell-Cqr7EOD5.js";var i=class extends n{constructor(...e){super(...e),this.active=!1}static{this.styles=e`:host{flex-direction:column;flex:1;display:flex}:host(:not([active])){display:none}`}shouldUpdate(e){return this.active}};r([t({type:Boolean,reflect:!0})],i.prototype,`active`,void 0);export{i as t};
