@@ -294,6 +294,7 @@ class GamepadController extends ReactiveController {
 				const { content } = app.mainPage.highlighter.getInfo()
 				switch (mode) {
 					case Mode.NORMAL:
+						app.mainPage.openCNRTLOrJisho()
 						// app.mainPage.toastHiragana()
 						break
 					case Mode.PRIMARY:
