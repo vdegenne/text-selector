@@ -1,0 +1,1 @@
+import{bt as e,ht as t,ot as n,rt as r}from"./app-shell-DWHDQkj_.js";var i=class extends t{constructor(...e){super(...e),this.active=!1}static{this.styles=e`:host{flex-direction:column;flex:1;display:flex}:host(:not([active])){display:none}`}shouldUpdate(e){return this.active}};n([r({type:Boolean,reflect:!0})],i.prototype,`active`,void 0);export{i as t};
