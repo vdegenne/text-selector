@@ -25,9 +25,11 @@ import {
 	rightUpRepeater,
 	upRepeater,
 } from './gamepad-repeaters.js'
+import { kuromoji } from './kuromoji/index.js'
 import { getMainPage } from './pages/index.js'
 import { toast } from './snackbar.js'
 import { store } from './store.js'
+import { showTooltip } from './tool-tip.js'
 import { translate } from './translate.js'
 import { voicevoxProxy } from './tts.js'
 import { copyToClipboard, isValidUrl, japsyndexOpen } from './utils.js'
@@ -367,7 +369,15 @@ class GamepadController extends ReactiveController {
 				switch (mode) {
 					case Mode.NORMAL:
 						app.mainPage.speakSelection()
-						app.mainPage.toastHiragana()
+						// app.mainPage.toastHiragana()
+						const { highlightElements } = app.mainPage.highlighter.getInfo()
+						if (highlightElements) {
+							kuromoji.toHiragana(content).then((hiragana) => {
+								if (hiragana !== content && highlightElements.length) {
+									showTooltip(hiragana, highlightElements)
+								}
+							})
+						}
 						break
 
 					case Mode.PRIMARY:

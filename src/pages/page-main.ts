@@ -30,6 +30,7 @@ import {
 	getWordBoundaries,
 	splitLetters,
 } from '../text-logic.js'
+import { hideTooltip } from '../tool-tip.js'
 import { playTTS, ttsPlayer } from '../tts.js'
 import {
 	copyToClipboard,
@@ -236,6 +237,8 @@ export class PageMain extends PageElement {
 			// 	}
 			// 	this.firstHighlight = false
 			// }
+
+			hideTooltip()
 		},
 
 		getInfoMiddleware(info) {
@@ -319,9 +322,6 @@ export class PageMain extends PageElement {
 			</div>
 
 			${fullscreenElement}
-
-			<md-gb-tooltip></md-gb-tooltip>
-
 			<!----> `
 	}
 
