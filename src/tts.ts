@@ -53,7 +53,8 @@ export const ttsPlayer = new AudioPlayer(
 			const options: GeminiSpeechOptions = {
 				input: text,
 				// model: 'gemini-3.8-flash-lite-tts',
-				model: 'gemini-3.8-flash-tts',
+				// model: 'gemini-3.8-flash-tts',
+				model: 'gemini-3.1-flash-tts-preview',
 				// TODO: update this
 				voice: 'Achird',
 				languageCode: getLanguageCode(lang),

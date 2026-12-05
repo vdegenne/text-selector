@@ -78,8 +78,8 @@ declare global {
 		background-color: var(--md-sys-color-secondary-container);
 		color: var(--md-sys-color-on-secondary-container);
 
-		background-color: var(--md-sys-color-primary-container);
-		color: var(--md-sys-color-on-primary-container);
+		background-color: var(--md-sys-color-tertiary-container);
+		color: var(--md-sys-color-on-tertiary-container);
 	}
 
 	.letters {
